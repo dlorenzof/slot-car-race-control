@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slot Car Race Control</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>🏁 Slot Car Race Control</h1>
+      <div id="lights" aria-label="Start lights">
+        <span class="light"></span><span class="light"></span><span class="light"></span
+        ><span class="light"></span><span class="light"></span>
+      </div>
+      <span id="weather" hidden title="The weather. Every car's tyres have to match it.">☀️</span>
+      <div id="clock">00.00</div>
+    </header>
+    <p id="notice" hidden></p>
+
+    <main>
+      <section id="camera-panel">
+        <div id="stage">
+          <video id="video" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <p id="camera-message">Starting camera…</p>
+        </div>
+        <div class="row">
+          <button id="zone-0" class="lane-0">Draw lane 1 zone</button>
+          <button id="zone-clear-0" class="small" title="Delete lane 1 zone">✕</button>
+          <button id="color-0" class="lane-0">Learn car 1 colour</button>
+          <span id="swatch-0" class="swatch" title="Colour learned for car 1"></span>
+          <button id="color-clear-0" class="small" title="Forget car 1 colour">✕</button>
+        </div>
+        <div class="row">
+          <button id="zone-1" class="lane-1">Draw lane 2 zone</button>
+          <button id="zone-clear-1" class="small" title="Delete lane 2 zone">✕</button>
+          <button id="color-1" class="lane-1">Learn car 2 colour</button>
+          <span id="swatch-1" class="swatch" title="Colour learned for car 2"></span>
+          <button id="color-clear-1" class="small" title="Forget car 2 colour">✕</button>
+        </div>
+        <div class="row">
+          <label
+            >Sensitivity
+            <input id="sensitivity" type="range" min="1" max="10" value="6" />
+          </label>
+          <label
+            >Camera
+            <select id="camera">
+              <option value="">Default camera</option>
+            </select>
+          </label>
+          <label id="exposure-lock-label" hidden
+            ><input id="exposure-lock" type="checkbox" /> Lock exposure</label
+          >
+          <label
+            title="Watches the dashed boxes beside the lanes, where no car drives. While a hand or a pushed track changes them, nothing is counted and nobody gets fuel. Also ignores the thin lines of a track that was only nudged."
+            ><input id="guard" type="checkbox" checked /> 🛡 Ignore hands and bumps</label
+          >
+        </div>
+        <div class="row">
+          <button id="record-clip">⏺ Record clip</button>
+          <button id="load-clip">📂 Replay a clip</button>
+          <input id="clip-file" type="file" accept="video/*" hidden />
+          <button id="replay-clip" hidden>▶ Play again</button>
+          <button id="back-to-camera" hidden>📷 Back to camera</button>
+        </div>
+        <div id="tuning" class="row">
+          <span id="fps" class="chip">– fps</span>
+          <span id="stat-0" class="chip lane-0"></span>
+          <span id="stat-1" class="chip lane-1"></span>
+          <span id="light-changes" class="chip" title="Times most of the picture changed at once and was ignored"></span>
+          <button id="reset-counts" class="small">reset counts</button>
+        </div>
+        <p id="fps-warning" class="warning" hidden>
+          ⚠️ The camera is slow. Fast cars can be missed: add light, or make the zones longer.
+        </p>
+        <p class="hint">
+          Click a <em>Draw</em> button, then drag a box on the picture over that lane's track, about two cars
+          long. Drag a box to move it, or a corner to resize it. <em>Peak</em> is the most a zone changed in the
+          last few seconds; it has to reach <em>needs</em> for a car to count. Keys: <kbd>1</kbd>/<kbd>2</kbd>
+          count a crossing by hand, <kbd>Shift</kbd>+<kbd>1</kbd>/<kbd>2</kbd> remove the last one,
+          <kbd>Space</kbd> starts. The dashed boxes beside the lanes turn yellow when a hand or a pushed track
+          is being ignored.
+        </p>
+      </section>
+
+      <section id="race-panel">
+        <div class="row">
+          <label
+            >Game
+            <select id="mode">
+              <option value="laps">Race</option>
+              <option value="timed">Most laps</option>
+              <option value="practice">Beat your best</option>
+            </select>
+          </label>
+          <label id="laps-label">Laps <input id="laps" type="number" min="1" max="999" value="10" /></label>
+          <label id="minutes-label" hidden
+            >Minutes <input id="minutes" type="number" min="0.5" max="30" step="0.5" value="1"
+          /></label>
+          <button id="start" class="primary">Start</button>
+          <button id="finish" disabled>🏁 Finish</button>
+          <button id="reset">Reset</button>
+        </div>
+        <div id="extras" class="row">
+          <span class="muted">Extras</span>
+          <label title="Now and then the lights go red. Until green, crossing the line costs a lap and the pumps are off."
+            ><input id="extra-redlight" type="checkbox" /> 🚦 Red light</label
+          >
+          <label
+            title="Every lap burns fuel. Stop the car on the line for a few seconds to fill the tank. With an empty tank laps do not count."
+            ><input id="extra-fuel" type="checkbox" /> ⛽ Fuel</label
+          >
+          <label title="Takes a picture when the winner crosses the line, to save or print."
+            ><input id="extra-photo" type="checkbox" checked /> 📸 Photo finish</label
+          >
+          <label
+            title="Now and then everybody has to drive slowly for a few laps. A lap quicker than the number on the cards costs a lap."
+            ><input id="extra-safety" type="checkbox" /> 🚓 Safety car</label
+          >
+          <label title="Now and then every lap counts double for a few seconds."
+            ><input id="extra-star" type="checkbox" /> ⭐ Star laps</label
+          >
+          <label
+            title="Now and then it rains for a few laps, nobody knows how many. On the wrong tyres every third lap does not count; stop on the line for 2 seconds to change them, and again when the sun is back."
+            ><input id="extra-rain" type="checkbox" /> 🌧️ Rain</label
+          >
+          <label
+            title="Whoever is 3 laps or more behind gets help now and then: double laps, a slow zone for the leader, or a full tank."
+            ><input id="extra-box" type="checkbox" /> 🎁 Surprise box</label
+          >
+        </div>
+        <details id="more">
+          <summary>More settings</summary>
+          <div class="row">
+            <label
+              >Voice
+              <select id="lang">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <label
+              >Shortest lap (s)
+              <input id="min-lap" type="number" min="0.5" max="30" step="0.1" value="1.5" />
+            </label>
+            <label
+              >Jump start
+              <select id="jump-penalty">
+                <option value="0">warning only</option>
+                <option value="1">lose 1 lap</option>
+              </select>
+            </label>
+            <label title="Fuel extra: laps a full tank lasts"
+              >⛽ Tank (laps) <input id="fuel-laps" type="number" min="2" max="200" value="20"
+            /></label>
+            <label title="Red light, safety car and star laps: about how many laps of the leader between two of them. Rain comes a few times less often."
+              >🎲 Event every (laps) <input id="red-every" type="number" min="2" max="200" value="20"
+            /></label>
+          </div>
+        </details>
+
+        <div id="lanes">
+          <article class="lane lane-0" data-lane="0">
+            <div class="lane-head">
+              <input class="racing" type="checkbox" checked title="Lane 1 takes part" aria-label="Lane 1 takes part" />
+              <input class="name" value="Red" aria-label="Lane 1 driver" />
+              <span class="wins" title="Races won today"></span>
+            </div>
+            <div class="position"></div>
+            <div class="lap-count"><span class="laps-done">0</span><span class="laps-of">/<span class="laps-total">10</span></span></div>
+            <button class="fuel" hidden title="Fuel. Stop the car on the line for 3 seconds to fill the tank (a click fills it by hand). No fuel while the light is red.">
+              <span class="fuel-icon">⛽</span><span class="fuel-bar"><span class="fuel-level"></span></span>
+            </button>
+            <button class="tyres" hidden title="Tyres: ☀️ dry or 🌧️ rain. They have to match the weather next to the lights. Stop the car on the line for 2 seconds to change them (a click changes them by hand).">
+              <span class="tyre-icon">☀️</span><span class="fuel-bar"><span class="tyre-level"></span></span>
+            </button>
+            <div class="last-lap">
+              <span class="last" title="Last lap. Green: your best of this race. Purple: your best ever on this track.">–</span>
+              <span class="delta" title="Against your best lap of this race before it"></span>
+            </div>
+            <div class="recent-laps" title="Your last laps, the newest on the right. Coloured: the fastest of this race."></div>
+            <dl>
+              <dt>Best</dt>
+              <dd class="best">–</dd>
+              <dt title="The middle time of your last 5 laps">Pace</dt>
+              <dd class="pace">–</dd>
+              <dt>Total</dt>
+              <dd class="total">–</dd>
+              <dt>To beat</dt>
+              <dd class="to-beat">–</dd>
+            </dl>
+            <div class="row lane-tools">
+              <label title="Laps given to this driver at the start"
+                >Head start <input class="handicap" type="number" min="0" max="998" value="0"
+              /></label>
+              <button class="small lap-minus" title="Remove the last lap (Shift+1)">−1</button>
+              <button class="small lap-plus" title="Count a lap by hand (1)">+1</button>
+            </div>
+          </article>
+          <article class="lane lane-1" data-lane="1">
+            <div class="lane-head">
+              <input class="racing" type="checkbox" checked title="Lane 2 takes part" aria-label="Lane 2 takes part" />
+              <input class="name" value="Blue" aria-label="Lane 2 driver" />
+              <span class="wins" title="Races won today"></span>
+            </div>
+            <div class="position"></div>
+            <div class="lap-count"><span class="laps-done">0</span><span class="laps-of">/<span class="laps-total">10</span></span></div>
+            <button class="fuel" hidden title="Fuel. Stop the car on the line for 3 seconds to fill the tank (a click fills it by hand). No fuel while the light is red.">
+              <span class="fuel-icon">⛽</span><span class="fuel-bar"><span class="fuel-level"></span></span>
+            </button>
+            <button class="tyres" hidden title="Tyres: ☀️ dry or 🌧️ rain. They have to match the weather next to the lights. Stop the car on the line for 2 seconds to change them (a click changes them by hand).">
+              <span class="tyre-icon">☀️</span><span class="fuel-bar"><span class="tyre-level"></span></span>
+            </button>
+            <div class="last-lap">
+              <span class="last" title="Last lap. Green: your best of this race. Purple: your best ever on this track.">–</span>
+              <span class="delta" title="Against your best lap of this race before it"></span>
+            </div>
+            <div class="recent-laps" title="Your last laps, the newest on the right. Coloured: the fastest of this race."></div>
+            <dl>
+              <dt>Best</dt>
+              <dd class="best">–</dd>
+              <dt title="The middle time of your last 5 laps">Pace</dt>
+              <dd class="pace">–</dd>
+              <dt>Total</dt>
+              <dd class="total">–</dd>
+              <dt>To beat</dt>
+              <dd class="to-beat">–</dd>
+            </dl>
+            <div class="row lane-tools">
+              <label title="Laps given to this driver at the start"
+                >Head start <input class="handicap" type="number" min="0" max="998" value="0"
+              /></label>
+              <button class="small lap-minus" title="Remove the last lap (Shift+2)">−1</button>
+              <button class="small lap-plus" title="Count a lap by hand (2)">+1</button>
+            </div>
+          </article>
+        </div>
+
+        <div id="stats-panel" hidden>
+          <h2>Race stats</h2>
+          <div id="stats"></div>
+        </div>
+
+        <div id="photo-finish" hidden>
+          <h2>Photo finish <a id="photo-save" class="small">save</a></h2>
+          <img id="photo" alt="The winner crossing the line" />
+        </div>
+
+        <h2>
+          Track records
+          <select id="layout" class="small" aria-label="Track"></select>
+          <button id="new-layout" class="small">new track</button>
+          <button id="clear-records" class="small">clear</button>
+        </h2>
+        <ol id="records"></ol>
+
+        <h2>Races <button id="clear-history" class="small">clear</button></h2>
+        <ol id="history"></ol>
+      </section>
+    </main>
+
+    <div id="celebration" hidden>
+      <canvas id="fireworks"></canvas>
+      <div id="winner-banner"><span>🏆</span><span id="winner-name"></span></div>
+    </div>
+
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

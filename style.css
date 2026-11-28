@@ -1,0 +1,644 @@
+:root {
+  --lane-0: #e63946;
+  --lane-1: #2a9df4;
+  --bg: #14161a;
+  --panel: #20242b;
+  --text: #f2f2f2;
+  --muted: #9aa3ad;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--panel);
+}
+
+h1 {
+  font-size: 1.3rem;
+  margin: 0;
+  flex: 1;
+}
+
+h2 {
+  font-size: 1rem;
+  color: var(--muted);
+  margin: 1.25rem 0 0.5rem;
+}
+
+#lights {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  background: #000;
+  border-radius: 0.6rem;
+}
+
+.light {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #3a1111;
+}
+
+.light.on {
+  background: #ff2020;
+  box-shadow: 0 0 14px #ff2020;
+}
+
+#lights.go .light {
+  background: #1fd655;
+  box-shadow: 0 0 14px #1fd655;
+}
+
+#weather {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+#clock {
+  font: 700 2rem ui-monospace, monospace;
+  min-width: 7ch;
+  text-align: right;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1rem;
+}
+
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+}
+
+section {
+  background: var(--panel);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+#stage {
+  position: relative;
+  background: #000;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+
+#video,
+#overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#overlay {
+  touch-action: none;
+}
+
+#overlay.drawing {
+  cursor: crosshair;
+}
+
+#camera-message {
+  position: absolute;
+  inset: auto 0 0 0;
+  margin: 0;
+  padding: 0.5rem;
+  background: rgb(0 0 0 / 70%);
+  text-align: center;
+}
+
+#camera-message:empty {
+  display: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: var(--text);
+  background: #2d333c;
+  border: 1px solid #454d59;
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.7rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.primary {
+  background: #1fd655;
+  border-color: #1fd655;
+  color: #06250f;
+  font-weight: 700;
+  padding-inline: 1.5rem;
+}
+
+button.small {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+}
+
+button.lane-0 {
+  border-color: var(--lane-0);
+}
+
+button.lane-1 {
+  border-color: var(--lane-1);
+}
+
+button.armed {
+  background: #fff;
+  color: #000;
+}
+
+input[type='number'] {
+  width: 4.5rem;
+}
+
+#lanes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.lane {
+  container-type: inline-size;
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  border-top: 0.5rem solid;
+  background: #171a1f;
+  text-align: center;
+}
+
+.lane.lane-0 {
+  border-color: var(--lane-0);
+}
+
+.lane.lane-1 {
+  border-color: var(--lane-1);
+}
+
+.lane.flash {
+  background: #3b4250;
+}
+
+.lane.off > :not(.lane-head) {
+  visibility: hidden;
+}
+
+.lane.leading {
+  box-shadow: 0 0 0 3px #ffd23f;
+}
+
+.lane-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lane .racing {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.lane .wins {
+  font-size: 1.4rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lane-tools {
+  justify-content: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.lane-tools input {
+  width: 3.5rem;
+  padding: 0.1rem 0.3rem;
+}
+
+.laps-of {
+  font-size: 0.5em;
+  color: var(--muted);
+}
+
+.lane .name {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  text-align: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  background: transparent;
+  border-color: transparent;
+}
+
+.lane .position {
+  font-size: 2rem;
+  min-height: 2.6rem;
+}
+
+.lap-count {
+  font: 700 2.5rem ui-monospace, monospace;
+}
+
+/* The last lap is the biggest thing on the card; it grows with the card. */
+.last-lap {
+  margin-top: 0.25rem;
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.last-lap span {
+  display: block;
+}
+
+.last {
+  font-size: min(21cqi, 5.5rem);
+}
+
+.last[data-tone='best'],
+.delta.faster {
+  color: #1fd655;
+}
+
+.last[data-tone='record'] {
+  color: #c77dff;
+}
+
+.delta {
+  min-height: 1.1em;
+  font-size: min(9cqi, 2rem);
+}
+
+.delta.slower {
+  color: #ff8a5c;
+}
+
+.recent-laps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 2.5cqi;
+  min-height: 2.4em;
+  margin-top: 0.4rem;
+  font: min(5.2cqi, 1.1rem) ui-monospace, monospace;
+  line-height: 1.2;
+}
+
+.recent-laps span {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-laps small {
+  color: var(--muted);
+}
+
+.recent-laps .fastest {
+  color: #1fd655;
+  font-weight: 700;
+}
+
+.recent-laps .fastest[data-tone='record'] {
+  color: #c77dff;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.75rem;
+  margin: 0.5rem 0 0;
+  font-family: ui-monospace, monospace;
+}
+
+dt {
+  color: var(--muted);
+  text-align: left;
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+}
+
+#records {
+  margin: 0;
+  padding-left: 1.5rem;
+  font-family: ui-monospace, monospace;
+}
+
+#records li,
+#history li {
+  margin-bottom: 0.2rem;
+}
+
+li button.small {
+  margin-left: 0.5rem;
+}
+
+select.small {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.4rem;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+details {
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+summary {
+  cursor: pointer;
+}
+
+#notice {
+  margin: 0;
+  padding: 0.6rem 1.25rem;
+  background: #ffd23f;
+  color: #000;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.warning {
+  color: #ffd23f;
+  font-weight: 700;
+}
+
+.chip {
+  font: 0.8rem ui-monospace, monospace;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #171a1f;
+  border-left: 0.3rem solid #454d59;
+}
+
+.chip:empty {
+  display: none;
+}
+
+.chip.lane-0 {
+  border-color: var(--lane-0);
+}
+
+.chip.lane-1 {
+  border-color: var(--lane-1);
+}
+
+.chip.low {
+  color: #ffd23f;
+}
+
+.swatch {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  border: 1px dashed #454d59;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+#extras label {
+  cursor: pointer;
+}
+
+.fuel,
+.tyres {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.2rem 0;
+  font-size: 1.4rem;
+  background: transparent;
+  border-color: transparent;
+}
+
+.fuel-bar {
+  flex: 1;
+  height: 1rem;
+  border-radius: 0.5rem;
+  background: #2d333c;
+  overflow: hidden;
+}
+
+.fuel-level {
+  display: block;
+  height: 100%;
+  background: #1fd655;
+}
+
+.fuel.low .fuel-level {
+  background: #ffd23f;
+}
+
+.fuel.empty .fuel-bar {
+  outline: 3px solid #ff2020;
+}
+
+.fuel.closed .fuel-bar,
+.tyres.closed .fuel-bar {
+  opacity: 0.35;
+}
+
+.tyre-level {
+  display: block;
+  height: 100%;
+  background: #1fd655;
+}
+
+/* Tyres that do not match the weather: the car is skidding until they are changed. */
+.tyres.wrong .tyre-level {
+  background: #ffd23f;
+}
+
+.tyres.wrong .fuel-bar {
+  outline: 3px solid #ff2020;
+}
+
+.tyres.wrong .tyre-icon {
+  animation: skid 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes skid {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(3px);
+  }
+}
+
+/* Safety car, star laps and rain colour the page like the red light does. */
+body.safety-car header {
+  background: #8a6d00;
+}
+
+body.star-laps header {
+  background: #a8650a;
+}
+
+body.rain header {
+  background: #1d3f66;
+}
+
+body.safety-car::after,
+body.star-laps::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  border: 14px dashed #ffd23f;
+  pointer-events: none;
+  z-index: 5;
+}
+
+body.star-laps::after {
+  border: 14px solid #ffb300;
+  box-shadow: inset 0 0 60px #ffb300;
+}
+
+/* The same for one driver only, from a surprise box. */
+.lane.double {
+  box-shadow: 0 0 0 4px #ffb300, 0 0 22px #ffb300;
+}
+
+.lane.slow {
+  outline: 4px dashed #ffd23f;
+  outline-offset: -4px;
+}
+
+.stats {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+
+.stats th {
+  padding: 0.15rem 0.5rem 0.15rem 0;
+  color: var(--muted);
+  font-weight: 400;
+  text-align: left;
+}
+
+.stats td,
+.stats tr:first-child th + th {
+  padding: 0.15rem 0 0.15rem 0.75rem;
+  text-align: right;
+}
+
+.stats tr:first-child th + th {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.stats .best-stat {
+  color: #1fd655;
+  font-weight: 700;
+}
+
+#history .stats {
+  margin: 0.3rem 0 0.6rem;
+}
+
+/* Red light game: the whole page says stop. */
+body.red-light header {
+  background: #a00018;
+}
+
+body.red-light::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  border: 14px solid #ff2020;
+  pointer-events: none;
+  z-index: 5;
+}
+
+#photo {
+  display: block;
+  width: 100%;
+  border-radius: 0.5rem;
+}
+
+a.small {
+  font-size: 0.75rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+#celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 65%);
+  cursor: pointer;
+}
+
+#fireworks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#winner-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: min(18vw, 12rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 0 40px #000;
+}

@@ -1,0 +1,11 @@
+{
+  "name": "slot-car-race-control",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "python3 scripts/serve.py",
+    "test": "node --test",
+    "voices": "node --env-file-if-exists=.env.local scripts/make-voices.mjs"
+  }
+}

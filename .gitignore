@@ -1,0 +1,7 @@
+.DS_Store
+node_modules/
+clips/
+.env*
+!.env.example
+# Recorded announcer clips: personal (they say names) and not ours to license. See the README.
+audio/
