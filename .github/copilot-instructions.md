@@ -5,6 +5,9 @@ Read `README.md` first.
 
 This repository is public. Keep real people's names, brand names and anything about the author's machine
 out of it. `audio/` (recorded announcer clips) and `.env.local` are git-ignored and must stay that way.
+Every push to `main` goes live at <https://dlorenzof.github.io/slot-car-race-control/> (GitHub Pages serves
+the repository root), so `main` has to work. The page must stay static and send nothing anywhere: the
+README promises that the camera picture and the records never leave the browser.
 
 ## Where things stand
 

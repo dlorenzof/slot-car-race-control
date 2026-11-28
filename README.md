@@ -1,21 +1,37 @@
 # Slot Car Race Control
 
-A camera watches a slot-car track and counts laps for two lanes: start lights, lap times, a spoken
-announcer (Spanish or English), records per driver and a list of races. Made to play with small children:
-big numbers, colours, sound and voice rather than text.
+Turn a laptop or phone camera into race control for a slot-car track. It counts laps for two lanes and
+runs the race: start lights, lap times, a spoken announcer (Spanish or English), records and games.
 
-It only looks at the track through the camera, so the brand and scale of the set should not matter.
+**[Try it in your browser](https://dlorenzof.github.io/slot-car-race-control/)**
 
-Static web page, no dependencies, no build step.
+- **No hardware.** No sensors, wiring or soldering: only a camera pointed at the track. It only looks at
+  the picture, so the brand and scale of the set should not matter.
+- **Nothing to install.** A static web page with no dependencies and no build step.
+- **Made to play with small children.** Big numbers, colours, sound and voice rather than text, and a head
+  start so a child can beat a grown-up.
+- **More than a lap counter.** Three games, and extras to switch on: red light, fuel and pit stops, safety
+  car, star laps, rain and tyres, a surprise box, a photo finish.
+- **Private.** The camera picture is worked on in your browser and never leaves it. Records stay in the
+  browser too. No accounts, nothing uploaded.
+
+So far it has been checked with simulated cameras only, not yet on a real track (see [Status](#status)).
 
 ## Run
 
+The quickest way is the [online version](https://dlorenzof.github.io/slot-car-race-control/): open it in
+Chrome or Safari and allow camera access.
+
+To run your own copy (needed to play recorded announcer clips, see [Announcer voice](#announcer-voice)):
+
 ```sh
+git clone https://github.com/dlorenzof/slot-car-race-control.git
+cd slot-car-race-control
 npm start            # python3 scripts/serve.py: port 8137 (override: PORT=9000 npm start)
 ```
 
-Open <http://localhost:8137> in Chrome or Safari and allow camera access. It has to be served from
-`localhost`; browsers block the camera and ES modules on `file://` pages.
+Then open <http://localhost:8137>. A copy of your own has to be served from `localhost` or an `https`
+address; browsers block the camera and ES modules on `file://` pages.
 
 The server tells the browser not to keep copies of the files, so a reload always shows the newest page.
 (A plain `python3 -m http.server` does not, and a reload can then mix new files with old ones.)
