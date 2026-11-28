@@ -3,8 +3,9 @@
 A static web page where a camera counts slot-car laps for two lanes, made to play with small children.
 Read `README.md` first.
 
-This repository is public. Keep real people's names, brand names and anything about the author's machine
-out of it. `audio/` (recorded announcer clips) and `.env.local` are git-ignored and must stay that way.
+This repository is public. Keep real people's names and anything about the author's machine out of it.
+Brand names appear only in the README and the repository description, as examples of sets, with the
+"not affiliated" line in "Which sets": never in the project's name, the page or the code, and no logos. `audio/` (recorded announcer clips) and `.env.local` are git-ignored and must stay that way.
 Every push to `main` goes live at <https://dlorenzof.github.io/slot-car-race-control/> (GitHub Pages serves
 the repository root), so `main` has to work. The page must stay static and send nothing anywhere: the
 README promises that the camera picture and the records never leave the browser.

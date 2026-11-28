@@ -5,8 +5,9 @@ runs the race: start lights, lap times, a spoken announcer (Spanish or English),
 
 **[Try it in your browser](https://dlorenzof.github.io/slot-car-race-control/)**
 
-- **No hardware.** No sensors, wiring or soldering: only a camera pointed at the track. It only looks at
-  the picture, so the brand and scale of the set should not matter.
+- **No hardware.** No sensors, wiring or soldering: only a camera pointed at the track.
+- **Any brand.** It only looks at the picture, so it should work with sets such as Carrera GO, Scalextric
+  and others (see [Which sets](#which-sets)).
 - **Nothing to install.** A static web page with no dependencies and no build step.
 - **Made to play with small children.** Big numbers, colours, sound and voice rather than text, and a head
   start so a child can beat a grown-up.
@@ -16,6 +17,18 @@ runs the race: start lights, lap times, a spoken announcer (Spanish or English),
   browser too. No accounts, nothing uploaded.
 
 So far it has been checked with simulated cameras only, not yet on a real track (see [Status](#status)).
+
+## Which sets
+
+It should work with any analog two-lane set, where each car keeps to its own lane, whatever the brand and
+scale: for example Carrera GO, Carrera Evolution, Scalextric, SCX, Ninco, AFX or Auto World. Digital sets
+where cars change lanes are not supported, as each zone watches one lane.
+
+It was written for a small 1:43 home circuit and none of these sets has been tested yet. If you try it on
+yours, an issue saying how it went is very welcome.
+
+This project is not affiliated with, sponsored by or endorsed by any of these brands. Their names are
+trademarks of their owners and appear here only to say which sets it is meant for.
 
 ## Run
 
